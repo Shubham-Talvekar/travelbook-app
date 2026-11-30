@@ -1,0 +1,31 @@
+services:
+  app:
+    image: docker.io/shubhamtalvekar/travelbook-app:${IMAGE_TAG:?Set IMAGE_TAG}
+    ports:
+      - "${APP_PORT:?Set APP_PORT}:8080"
+      - "127.0.0.1:${METRICS_PORT:?Set METRICS_PORT}:8081"
+    environment:
+      DB_URL: jdbc:mysql://db:3306/travelbook?allowPublicKeyRetrieval=true&useSSL=false
+      DB_USER: travelbook
+      DB_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD}
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+  db:
+    image: docker.io/library/mysql:8.4
+    environment:
+      MYSQL_DATABASE: travelbook
+      MYSQL_USER: travelbook
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD}
+    volumes:
+      - data:/var/lib/mysql
+    healthcheck:
+      test: [CMD-SHELL, 'mysqladmin ping -h 127.0.0.1 --silent']
+      interval: 10s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+volumes:
+  data:
