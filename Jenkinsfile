@@ -23,8 +23,7 @@ pipeline {
                 checkout scm
 
                 script {
-                    def branchName = env.BRANCH_NAME.replaceAll(
-                        /[^a-zA-Z0-9_.-]/, '-'
+                    def branchName = env.BRANCH_NAME.replaceAll('[^a-zA-Z0-9_.-]', '-') 
                     )
 
                     def commitId = sh(
