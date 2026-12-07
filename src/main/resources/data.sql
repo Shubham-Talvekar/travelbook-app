@@ -1,7 +1,7 @@
 INSERT IGNORE INTO trips
 (id, origin, destination, operator, departure, fare, available)
 VALUES
-(1,'Pune','Mumbai','TravelBook Express','07:00',499,40),
+(1,'Pune','Mumbai','TravelBook Express','07:00',549,40),
 (2,'Pune','Mumbai','City Sleeper','22:00',799,30),
 (3,'Pune','Nashik','Deccan Travels','09:30',599,36),
 (4,'Mumbai','Pune','Western Express','18:00',549,40),
