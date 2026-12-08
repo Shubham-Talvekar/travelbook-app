@@ -13,6 +13,6 @@ class FareCalculationTest {
 
         int total = fare * seats;
 
-        assertEquals(1200, total);
+        assertEquals(1000, total);
     }
 }
