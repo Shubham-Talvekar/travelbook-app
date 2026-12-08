@@ -23,7 +23,7 @@ pipeline {
                 checkout scm
 
                 script {
-                    def branchName = env.BRANCH_NAME.replaceAll('[^a-zA-Z0-9_.-]', '-')
+                    def branchName = env.BRANCH_NAME.replaceAll('[^a-zA-Z0-9_.-]', '-') 
 
                     def commitId = sh(
                         script: 'git rev-parse --short HEAD',
@@ -66,42 +66,31 @@ pipeline {
         }
 
         stage('SonarQube') {
-
             when {
                 anyOf {
                     branch 'develop'
                     branch 'staging'
                     branch 'main'
-                    branch 'feature/code-quality-test'
                 }
             }
 
             steps {
-                script {
-
-                    def projectKey = env.BRANCH_NAME == 'feature/code-quality-test' ?
-                        'travelbook-quality-test' :
-                        "travelbook-${env.BRANCH_NAME}"
-
-                    withSonarQubeEnv('SonarQube') {
-                        sh """
-                            mvn -B \
-                            org.sonarsource.scanner.maven:sonar-maven-plugin:sonar \
-                            -Dsonar.projectKey=${projectKey}
-                        """
-                    }
+                withSonarQubeEnv('SonarQube') {
+                    sh '''
+                        mvn -B \
+                        org.sonarsource.scanner.maven:sonar-maven-plugin:sonar \
+                        -Dsonar.projectKey=travelbook-$BRANCH_NAME
+                    '''
                 }
             }
         }
 
         stage('Quality Gate') {
-
             when {
                 anyOf {
                     branch 'develop'
                     branch 'staging'
                     branch 'main'
-                    branch 'feature/code-quality-test'
                 }
             }
 
@@ -145,7 +134,6 @@ pipeline {
         }
 
         stage('Publish') {
-
             when {
                 anyOf {
                     branch 'develop'
@@ -180,7 +168,6 @@ pipeline {
         }
 
         stage('Production Approval') {
-
             when {
                 branch 'main'
             }
@@ -194,7 +181,6 @@ pipeline {
         }
 
         stage('Deploy') {
-
             when {
                 anyOf {
                     branch 'develop'
@@ -221,6 +207,7 @@ pipeline {
                 ]) {
                     sh '''
                         set -eu
+
                         export SSHPASS="$SP"
 
                         sshpass -e scp \
@@ -232,7 +219,9 @@ pipeline {
                             -o StrictHostKeyChecking=yes \
                             "$SU@$DEPLOY_SERVER" \
                             "bash -s -- '$TARGET' '$IMAGE_TAG'" <<'REMOTE'
+
 set -eu
+
 cd "/opt/travelbook-$1"
 
 export IMAGE_TAG="$2"
@@ -246,6 +235,7 @@ compose() {
 compose config --quiet
 compose pull
 compose up -d
+
 REMOTE
                     '''
                 }
@@ -253,7 +243,6 @@ REMOTE
         }
 
         stage('Health Check') {
-
             when {
                 anyOf {
                     branch 'develop'
@@ -272,12 +261,14 @@ REMOTE
                 ]) {
                     sh '''
                         set -eu
+
                         export SSHPASS="$SP"
 
                         sshpass -e ssh \
                             -o StrictHostKeyChecking=yes \
                             "$SU@$DEPLOY_SERVER" \
                             "bash -s -- '$TARGET' '$IMAGE_TAG'" <<'REMOTE'
+
 set -eu
 
 cd "/opt/travelbook-$1"
@@ -309,6 +300,7 @@ done
 docker compose -p "travelbook-$1" logs --tail=50
 
 exit 1
+
 REMOTE
                     '''
                 }
